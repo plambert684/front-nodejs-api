@@ -1,25 +1,38 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import Header from "./components/Header";
+import ProductList from "./components/ProductList";
 
-function App() {
+export default function App() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("http://localhost:5001/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        setProducts(data);
+        setLoading(false);
+      });
+  }, []);
+
+  const likeProduct = async (id) => {
+    const res = await fetch(
+      `http://localhost:5001/api/products/${id}/like`,
+      { method: "POST" }
+    );
+    const updated = await res.json();
+
+    setProducts(products.map(p =>
+      p.id === updated.id ? updated : p
+    ));
+  };
+
+  if (loading) return <p>Chargement...</p>;
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <Header />
+      <ProductList products={products} onLike={likeProduct} />
+    </>
   );
 }
-
-export default App;
